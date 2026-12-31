@@ -1227,11 +1227,9 @@ scale(1);
 
 /* avatar and buttons share one column to the right of the video,
    so they can never overlap it */
-.avatar-stage,
-.star-buttons{
+.avatar-stage{
   margin-left: calc(var(--col-left) - var(--pad-x));
   margin-right: calc(var(--col-right) - var(--pad-x));
-  max-width: none;
 }
 
 .avatar-stage{
@@ -1244,7 +1242,7 @@ scale(1);
 
 .profile-avatar{
   display: block;
-  width: min(100%, 500px);    /* big-to-medium: change 500px to resize */
+  width: min(100%, 250px);    /* avatar size: change 250px to resize */
   height: auto;
   cursor: pointer;
   outline: none;
@@ -1277,8 +1275,13 @@ scale(1);
 
 /* star buttons + glass panels: moved below the avatar */
 .star-buttons{
-  margin-top: 36px;
+  margin-top: 40px;       /* gap between avatar and buttons */
   margin-bottom: 20px;
+  margin-left: 0;         /* no more push to the right */
+  margin-right: 0;
+  max-width: none;
+  position: relative;
+  left: -18px;            /* nudge: negative = left, positive = right */
 }
 @media (min-width:601px){
   .glass-pill{ max-width: calc(100% - 118px); }  /* pill always fits the column */
