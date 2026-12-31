@@ -1210,6 +1210,80 @@ scale(1);
   image-rendering: crisp-edges;
 }
 
+/* ===== AVATAR + PROFILE LAYOUT SHIFT ===== */
+.profile{
+  --pad-x: 70px;
+  --vid-left: 40px;
+  --vid-w: min(260px, 26vw);
+  --col-left: calc(var(--vid-left) + var(--vid-w) + 28px);
+  --col-right: 40px;
+}
+@media (max-width:1024px){
+  .profile{ --vid-w: min(320px, 26vw); }
+}
+@media (max-width:600px){
+  .profile{ --pad-x: 14px; --vid-left: 8px; --vid-w: 85px; --col-left: 122px; --col-right: 14px; }
+}
+
+/* avatar and buttons share one column to the right of the video,
+   so they can never overlap it */
+.avatar-stage,
+.star-buttons{
+  margin-left: calc(var(--col-left) - var(--pad-x));
+  margin-right: calc(var(--col-right) - var(--pad-x));
+  max-width: none;
+}
+
+.avatar-stage{
+  margin-top: 120px;          /* starts just below the moon */
+  display: flex;
+  justify-content: center;
+  position: relative;
+  z-index: 4;                 /* above sparkles, below the moon (10) */
+}
+
+.profile-avatar{
+  display: block;
+  width: min(100%, 500px);    /* big-to-medium: change 500px to resize */
+  height: auto;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: filter .35s ease;
+}
+
+/* glow follows the shape of the image, not a box */
+.profile-avatar.is-selected,
+.profile-avatar:active,
+.profile-avatar:focus-visible{
+  filter:
+    drop-shadow(0 0 3px #A7C7E7)
+    drop-shadow(0 0 10px rgba(167,199,231,0.85))
+    drop-shadow(0 0 22px rgba(167,199,231,0.5));
+}
+/* hover only on devices that really have a cursor */
+@media (hover:hover) and (pointer:fine){
+  .profile-avatar:hover{
+    filter:
+      drop-shadow(0 0 3px #A7C7E7)
+      drop-shadow(0 0 10px rgba(167,199,231,0.85))
+      drop-shadow(0 0 22px rgba(167,199,231,0.5));
+  }
+}
+
+/* star buttons + glass panels: moved below the avatar */
+.star-buttons{
+  margin-top: 36px;
+  margin-bottom: 20px;
+}
+@media (min-width:601px){
+  .glass-pill{ max-width: calc(100% - 118px); }  /* pill always fits the column */
+}
+
 </style>
 </head>
 
@@ -1268,6 +1342,13 @@ scale(1);
 <section class="profile">
 
 <canvas id="profileParticles"></canvas>
+
+<!-- AVATAR -->
+<div class="avatar-stage">
+  <img id="profileAvatar" class="profile-avatar"
+       src="file_0000000072dc9212a4ed73da7589cb3f.png"
+       alt="My avatar" tabindex="0" draggable="false">
+</div>
 
 <!-- START: tablet-first star buttons + panels (paste inside .profile, above profileVideo) -->
 <div class="star-buttons">
@@ -2611,6 +2692,30 @@ sun.addEventListener("pointerdown", clickCelestial);
   window.addEventListener('load', () => { assetsReady = true; });
   setInterval(tick, 1000 / FPS);
 })();
+
+/* ---------- Avatar selection glow ---------- */
+const avatarImg = document.getElementById("profileAvatar");
+
+if (avatarImg) {
+  // touch / pen: a tap selects it and the glow stays on
+  avatarImg.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "mouse") avatarImg.classList.toggle("is-selected");
+  });
+
+  // tapping anywhere else deselects
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target !== avatarImg) avatarImg.classList.remove("is-selected");
+  });
+
+  // keyboard: Enter / Space
+  avatarImg.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      avatarImg.classList.toggle("is-selected");
+    }
+  });
+}
+
 </script>
 
 </body>
